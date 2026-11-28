@@ -201,7 +201,13 @@ def main():
 8. Check budget status
 9. Exit
 """)
-        choice = input("Choose an option: ").strip()
+        try:
+            choice = input("Choose an option: ").strip()
+        except EOFError:
+            # Ctrl-D at the menu exits cleanly instead of crashing
+            # with an EOFError traceback.
+            print("\nGoodbye!")
+            break
         if choice == "9":
             print("Goodbye!")
             break
@@ -211,6 +217,12 @@ def main():
                 action()
             except ValueError as exc:
                 print(f"Error: {exc}")
+            except EOFError:
+                # Ctrl-D at any prompt inside a flow (amount, date,
+                # month, ...) exits cleanly instead of crashing with
+                # an EOFError traceback.
+                print("\nGoodbye!")
+                break
         else:
             print("Choose a number from 1 to 9.")
 
