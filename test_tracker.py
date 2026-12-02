@@ -241,6 +241,19 @@ class TrackerTests(unittest.TestCase):
         ):
             self.assertEqual(main.read_amount("Amount: $"), 5.0)
 
+    def test_monthly_totals_are_rounded_to_cents(self):
+        # monthly_summary and budget_status used a bare SUM(amount)
+        # while category_summary already rounded, so $10.10 + $20.20
+        # came back as 30.299999999999997 instead of 30.3.
+        expenses.add_expense(10.10, "Food", "Lunch", "2026-09-10")
+        expenses.add_expense(20.20, "Gas", "Fuel", "2026-09-11")
+        budget.set_budget("2026-09", 100)
+        summary = budget.monthly_summary("2026-09")
+        self.assertEqual(summary["total"], 30.3)
+        status = budget.budget_status("2026-09")
+        self.assertEqual(status["spent"], 30.3)
+        self.assertEqual(status["remaining"], 69.7)
+
     def test_ctrl_d_at_menu_exits_cleanly(self):
         # Ctrl-D (EOF) at the main menu used to crash with an
         # EOFError traceback; it now exits like choosing 9.

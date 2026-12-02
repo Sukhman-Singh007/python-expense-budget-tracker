@@ -32,8 +32,11 @@ def set_budget(month, amount):
 def monthly_summary(month):
     month = normalize_month(month)
     with get_connection() as conn:
+        # ROUND the sum like category_summary does: bare SUM(amount)
+        # of binary floats came back as 30.299999999999997 for
+        # $10.10 + $20.20 instead of 30.3.
         row = conn.execute(
-            """SELECT COUNT(*) AS count, COALESCE(SUM(amount), 0) AS total
+            """SELECT COUNT(*) AS count, COALESCE(ROUND(SUM(amount), 2), 0) AS total
                FROM expenses WHERE substr(expense_date, 1, 7)=?""",
             (month,),
         ).fetchone()
@@ -60,7 +63,7 @@ def budget_status(month):
             "SELECT amount FROM budgets WHERE month=?", (month,)
         ).fetchone()
         spent_row = conn.execute(
-            """SELECT COALESCE(SUM(amount), 0) AS spent
+            """SELECT COALESCE(ROUND(SUM(amount), 2), 0) AS spent
                FROM expenses WHERE substr(expense_date, 1, 7)=?""",
             (month,),
         ).fetchone()
