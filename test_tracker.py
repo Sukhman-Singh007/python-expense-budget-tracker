@@ -192,6 +192,37 @@ class TrackerTests(unittest.TestCase):
         with patch("builtins.input", side_effect=["abc", "2026-09"]):
             main.summary_flow()
 
+    def test_filter_flow_reprompts_on_bad_month(self):
+        # Search/filter took the month as raw input, so a typo raised
+        # a raw strptime ValueError; like the other month prompts it
+        # now asks again, and Enter still skips the month filter.
+        import io
+        from contextlib import redirect_stdout
+
+        expenses.add_expense(45, "Gas", "Fuel", "2026-09-20")
+        expenses.add_expense(10, "Food", "Snack", "2026-08-20")
+        out = io.StringIO()
+        with patch(
+            "builtins.input", side_effect=["", "abc", "2026-9"]
+        ), redirect_stdout(out):
+            main.filter_flow()
+        self.assertIn("Fuel", out.getvalue())
+        self.assertNotIn("Snack", out.getvalue())
+
+    def test_filter_flow_empty_month_skips_filter(self):
+        expenses.add_expense(45, "Gas", "Fuel", "2026-09-20")
+        expenses.add_expense(10, "Food", "Snack", "2026-08-20")
+        import io
+        from contextlib import redirect_stdout
+
+        out = io.StringIO()
+        with patch(
+            "builtins.input", side_effect=["", ""]
+        ), redirect_stdout(out):
+            main.filter_flow()
+        self.assertIn("Fuel", out.getvalue())
+        self.assertIn("Snack", out.getvalue())
+
     def test_read_amount_rounds_half_cents_up(self):
         # Amounts are money, not binary floats: round(2.675, 2) is
         # 2.67 because 2.675 is stored as 2.67499..., so the tracker

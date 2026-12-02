@@ -63,6 +63,23 @@ def read_month(prompt="Month (YYYY-MM): "):
             print("Use YYYY-MM format.")
 
 
+def read_optional_month(prompt="Month YYYY-MM (Enter to skip): "):
+    """Like read_month, but Enter skips the filter entirely.
+
+    The search/filter flow used to pass the raw month straight to
+    filtered_expenses, so a typo raised a raw strptime ValueError
+    instead of asking again like the other month prompts do.
+    """
+    while True:
+        value = input(prompt).strip()
+        if not value:
+            return None
+        try:
+            return normalize_month(value)
+        except ValueError:
+            print("Use YYYY-MM format.")
+
+
 def show_rows(rows):
     if not rows:
         print("\nNo expenses found.")
@@ -87,7 +104,7 @@ def add_flow():
 def filter_flow():
     print("\n--- Search / Filter ---")
     category = input("Category (Enter to skip): ").strip() or None
-    month = input("Month YYYY-MM (Enter to skip): ").strip() or None
+    month = read_optional_month()
     show_rows(filtered_expenses(category, month))
 
 
