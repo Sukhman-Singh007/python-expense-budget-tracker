@@ -227,9 +227,9 @@ def main():
 """)
         try:
             choice = input("Choose an option: ").strip()
-        except EOFError:
-            # Ctrl-D at the menu exits cleanly instead of crashing
-            # with an EOFError traceback.
+        except (EOFError, KeyboardInterrupt):
+            # Ctrl-D / Ctrl-C at the menu exits cleanly instead of
+            # crashing with an EOFError / KeyboardInterrupt traceback.
             print("\nGoodbye!")
             break
         if choice == "9":
@@ -241,10 +241,10 @@ def main():
                 action()
             except ValueError as exc:
                 print(f"Error: {exc}")
-            except EOFError:
-                # Ctrl-D at any prompt inside a flow (amount, date,
-                # month, ...) exits cleanly instead of crashing with
-                # an EOFError traceback.
+            except (EOFError, KeyboardInterrupt):
+                # Ctrl-D / Ctrl-C at any prompt inside a flow (amount,
+                # date, month, ...) exits cleanly instead of crashing
+                # with an EOFError / KeyboardInterrupt traceback.
                 print("\nGoodbye!")
                 break
         else:

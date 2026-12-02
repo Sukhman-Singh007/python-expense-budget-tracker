@@ -271,6 +271,23 @@ class TrackerTests(unittest.TestCase):
             main.main()  # must return, not raise
         self.assertEqual(len(expenses.list_expenses()), 0)
 
+    def test_ctrl_c_at_menu_exits_cleanly(self):
+        # Ctrl-C at the main menu used to crash with a
+        # KeyboardInterrupt traceback; it now exits like choosing 9.
+        with patch("builtins.input", side_effect=KeyboardInterrupt):
+            main.main()  # must return, not raise
+        self.assertEqual(len(expenses.list_expenses()), 0)
+
+    def test_ctrl_c_mid_flow_exits_cleanly(self):
+        # Ctrl-C at a prompt inside a flow (here the amount prompt
+        # of Add Expense) used to crash with a KeyboardInterrupt
+        # traceback; it now exits cleanly and adds nothing.
+        with patch(
+            "builtins.input", side_effect=["1", KeyboardInterrupt]
+        ):
+            main.main()  # must return, not raise
+        self.assertEqual(len(expenses.list_expenses()), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
