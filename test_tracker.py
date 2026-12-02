@@ -232,6 +232,15 @@ class TrackerTests(unittest.TestCase):
             with patch("builtins.input", return_value=typed):
                 self.assertEqual(main.read_amount("Amount: $"), expected)
 
+    def test_read_amount_reprompts_on_sub_cent_amount(self):
+        # 0.001 is positive before rounding but rounds to $0.00,
+        # which used to be accepted here and then rejected by
+        # add_expense only after the whole Add flow was typed in.
+        with patch(
+            "builtins.input", side_effect=["0.001", "0.004", "5"]
+        ):
+            self.assertEqual(main.read_amount("Amount: $"), 5.0)
+
     def test_ctrl_d_at_menu_exits_cleanly(self):
         # Ctrl-D (EOF) at the main menu used to crash with an
         # EOFError traceback; it now exits like choosing 9.

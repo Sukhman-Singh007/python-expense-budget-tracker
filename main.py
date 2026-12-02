@@ -26,11 +26,18 @@ def read_amount(prompt, default=None):
             # Round decimally, not on the binary float: round(2.675, 2)
             # is 2.67 because 2.675 is stored as 2.67499..., so the
             # tracker used to record a cent less than the user typed.
-            return float(
+            # Check the ROUNDED value: 0.001 passes the "> 0" check
+            # above but rounds to $0.00, which add_expense then
+            # rejected only after the user had already typed the
+            # category, description and date. Re-prompt instead.
+            rounded = float(
                 Decimal(str(value)).quantize(
                     Decimal("0.01"), rounding=ROUND_HALF_UP
                 )
             )
+            if rounded <= 0:
+                raise ValueError
+            return rounded
         except ValueError:
             print("Please enter a positive number.")
 
